@@ -1,0 +1,131 @@
+ Container campus-booking-redis-1 Running 
+ Container campus-booking-postgres-1 Running 
+ Container campus-booking-redis-1 Waiting 
+ Container campus-booking-postgres-1 Waiting 
+ Container campus-booking-redis-1 Healthy 
+ Container campus-booking-postgres-1 Healthy 
+ Container campus-booking-tests-run-8cc3dd4a6d1e Creating 
+ Container campus-booking-tests-run-8cc3dd4a6d1e Created 
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-6.0.0, anyio-4.16.0
+collecting ... collected 82 items
+
+tests/integration/test_admin_and_health.py::test_audit_log_records_changes PASSED [  1%]
+tests/integration/test_admin_and_health.py::test_stats PASSED            [  2%]
+tests/integration/test_admin_and_health.py::test_admin_endpoints_forbidden_for_students PASSED [  3%]
+tests/integration/test_admin_and_health.py::test_health_endpoints PASSED [  4%]
+tests/integration/test_auth_api.py::test_register_creates_student_and_lowercases_email PASSED [  6%]
+tests/integration/test_auth_api.py::test_duplicate_email_conflict PASSED [  7%]
+tests/integration/test_auth_api.py::test_cannot_self_register_as_admin PASSED [  8%]
+tests/integration/test_auth_api.py::test_validation_errors_are_readable PASSED [  9%]
+tests/integration/test_auth_api.py::test_wrong_password_and_unknown_email_look_the_same PASSED [ 10%]
+tests/integration/test_auth_api.py::test_login_rate_limit_counts_only_failures PASSED [ 12%]
+tests/integration/test_auth_api.py::test_protected_endpoints_need_a_valid_token PASSED [ 13%]
+tests/integration/test_auth_api.py::test_expired_token_rejected PASSED   [ 14%]
+tests/integration/test_auth_api.py::test_token_of_deleted_user_rejected PASSED [ 15%]
+tests/integration/test_bookings_api.py::test_create_booking PASSED       [ 17%]
+tests/integration/test_bookings_api.py::test_overlapping_booking_is_rejected PASSED [ 18%]
+tests/integration/test_bookings_api.py::test_back_to_back_bookings_are_allowed PASSED [ 19%]
+tests/integration/test_bookings_api.py::test_same_time_in_another_room_is_fine PASSED [ 20%]
+tests/integration/test_bookings_api.py::test_capacity_and_time_rules_return_400 PASSED [ 21%]
+tests/integration/test_bookings_api.py::test_at_most_three_upcoming_bookings PASSED [ 23%]
+tests/integration/test_bookings_api.py::test_idempotency_key_is_required PASSED [ 24%]
+tests/integration/test_bookings_api.py::test_retry_with_same_key_returns_first_result PASSED [ 25%]
+tests/integration/test_bookings_api.py::test_same_key_with_different_body_is_rejected PASSED [ 26%]
+tests/integration/test_bookings_api.py::test_failed_request_does_not_burn_the_key PASSED [ 28%]
+tests/integration/test_bookings_api.py::test_my_bookings_and_privacy PASSED [ 29%]
+tests/integration/test_bookings_api.py::test_cancel_own_booking_is_idempotent PASSED [ 30%]
+tests/integration/test_bookings_api.py::test_cannot_cancel_someone_elses_booking PASSED [ 31%]
+tests/integration/test_bookings_api.py::test_late_cancel_rules PASSED    [ 32%]
+tests/integration/test_bookings_api.py::test_admin_lists_all_bookings_with_filters PASSED [ 34%]
+tests/integration/test_concurrency_and_faults.py::test_twenty_students_race_for_one_slot PASSED [ 35%]
+tests/integration/test_concurrency_and_faults.py::test_ten_retries_with_the_same_key_create_one_booking PASSED [ 36%]
+tests/integration/test_concurrency_and_faults.py::test_parallel_requests_cannot_bypass_the_three_booking_limit PASSED [ 37%]
+tests/integration/test_concurrency_and_faults.py::test_database_constraint_blocks_overlap_even_without_app_checks PASSED [ 39%]
+tests/integration/test_concurrency_and_faults.py::test_database_down_returns_503 PASSED [ 40%]
+tests/integration/test_concurrency_and_faults.py::test_redis_down_service_keeps_working PASSED [ 41%]
+tests/integration/test_rooms_api.py::test_search_by_capacity_and_equipment PASSED [ 42%]
+tests/integration/test_rooms_api.py::test_search_by_building PASSED      [ 43%]
+tests/integration/test_rooms_api.py::test_room_list_is_cached PASSED     [ 45%]
+tests/integration/test_rooms_api.py::test_free_time_filter_hides_booked_rooms PASSED [ 46%]
+tests/integration/test_rooms_api.py::test_free_filter_needs_both_ends PASSED [ 47%]
+tests/integration/test_rooms_api.py::test_schedule_shows_busy_slots_only PASSED [ 48%]
+tests/integration/test_rooms_api.py::test_unknown_room_404 PASSED        [ 50%]
+tests/integration/test_rooms_api.py::test_admin_creates_room_and_cache_is_invalidated PASSED [ 51%]
+tests/integration/test_rooms_api.py::test_duplicate_room_name_in_building PASSED [ 52%]
+tests/integration/test_rooms_api.py::test_student_cannot_manage_rooms PASSED [ 53%]
+tests/integration/test_rooms_api.py::test_admin_updates_capacity_and_equipment PASSED [ 54%]
+tests/integration/test_rooms_api.py::test_taking_room_out_of_service_cancels_upcoming_bookings PASSED [ 56%]
+tests/unit/test_rules.py::test_valid_booking_passes PASSED               [ 57%]
+tests/unit/test_rules.py::test_booking_may_end_exactly_at_closing_time PASSED [ 58%]
+tests/unit/test_rules.py::test_invalid_times_are_rejected[start0-end0-after starts_at] PASSED [ 59%]
+tests/unit/test_rules.py::test_invalid_times_are_rejected[start1-end1-past] PASSED [ 60%]
+tests/unit/test_rules.py::test_invalid_times_are_rejected[start2-end2-at most 180 minutes] PASSED [ 62%]
+tests/unit/test_rules.py::test_invalid_times_are_rejected[start3-end3-open 08:00-22:00] PASSED [ 63%]
+tests/unit/test_rules.py::test_invalid_times_are_rejected[start4-end4-open 08:00-22:00] PASSED [ 64%]
+tests/unit/test_rules.py::test_invalid_times_are_rejected[start5-end5-15-minute grid] PASSED [ 65%]
+tests/unit/test_rules.py::test_invalid_times_are_rejected[start6-end6-days ahead] PASSED [ 67%]
+tests/unit/test_rules.py::test_naive_datetime_is_rejected PASSED         [ 68%]
+tests/unit/test_rules.py::test_utc_input_is_checked_in_campus_time PASSED [ 69%]
+tests/unit/test_rules.py::test_capacity_rule PASSED                      [ 70%]
+tests/unit/test_rules.py::test_overlap_uses_half_open_intervals[a0-b0-True] PASSED [ 71%]
+tests/unit/test_rules.py::test_overlap_uses_half_open_intervals[a1-b1-True] PASSED [ 73%]
+tests/unit/test_rules.py::test_overlap_uses_half_open_intervals[a2-b2-True] PASSED [ 74%]
+tests/unit/test_rules.py::test_overlap_uses_half_open_intervals[a3-b3-False] PASSED [ 75%]
+tests/unit/test_rules.py::test_overlap_uses_half_open_intervals[a4-b4-False] PASSED [ 76%]
+tests/unit/test_rules.py::test_owner_can_cancel_with_enough_notice PASSED [ 78%]
+tests/unit/test_rules.py::test_owner_cannot_cancel_too_late PASSED       [ 79%]
+tests/unit/test_rules.py::test_admin_can_cancel_late_but_not_after_start PASSED [ 80%]
+tests/unit/test_rules.py::test_stranger_cannot_cancel PASSED             [ 81%]
+tests/unit/test_security_and_validation.py::test_password_hash_and_verify PASSED [ 82%]
+tests/unit/test_security_and_validation.py::test_verify_with_broken_hash_is_false_not_crash PASSED [ 84%]
+tests/unit/test_security_and_validation.py::test_jwt_round_trip PASSED   [ 85%]
+tests/unit/test_security_and_validation.py::test_expired_jwt_rejected PASSED [ 86%]
+tests/unit/test_security_and_validation.py::test_tampered_jwt_rejected PASSED [ 87%]
+tests/unit/test_security_and_validation.py::test_fingerprint_ignores_key_order_but_not_values PASSED [ 89%]
+tests/unit/test_security_and_validation.py::test_bad_idempotency_keys[abc] PASSED [ 90%]
+tests/unit/test_security_and_validation.py::test_bad_idempotency_keys[] PASSED [ 91%]
+tests/unit/test_security_and_validation.py::test_bad_idempotency_keys[None] PASSED [ 92%]
+tests/unit/test_security_and_validation.py::test_bad_idempotency_keys[has space 123] PASSED [ 93%]
+tests/unit/test_security_and_validation.py::test_bad_idempotency_keys[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 95%]
+tests/unit/test_security_and_validation.py::test_good_idempotency_key PASSED [ 96%]
+tests/unit/test_security_and_validation.py::test_register_requires_letters_and_digits PASSED [ 97%]
+tests/unit/test_security_and_validation.py::test_inputs_reject_unknown_fields PASSED [ 98%]
+tests/unit/test_security_and_validation.py::test_booking_input_limits PASSED [100%]
+
+---------- coverage: platform linux, python 3.12.16-final-0 ----------
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+app/__init__.py                0      0   100%
+app/cache.py                  47      4    91%   49-50, 66-67
+app/config.py                 22      0   100%
+app/db.py                     17      0   100%
+app/errors.py                 27      0   100%
+app/idempotency.py            45      1    98%   70
+app/main.py                   56      4    93%   51-54
+app/models.py                 69      0   100%
+app/routers/__init__.py        0      0   100%
+app/routers/admin.py          15      0   100%
+app/routers/auth.py           19      0   100%
+app/routers/bookings.py       31      0   100%
+app/routers/common.py         11      0   100%
+app/routers/rooms.py          37      1    97%   34
+app/rules.py                  36      0   100%
+app/schemas.py                91      0   100%
+app/security.py               52      2    96%   58-59
+app/seed.py                   42      2    95%   54, 69
+app/services/__init__.py       0      0   100%
+app/services/admin.py         18      0   100%
+app/services/audit.py          5      0   100%
+app/services/auth.py          38      1    97%   33
+app/services/bookings.py      78      2    97%   79, 120
+app/services/rooms.py         94      7    93%   68, 76, 92-94, 104, 123
+--------------------------------------------------------
+TOTAL                        850     24    97%
+
+
+============================= 82 passed in 21.72s ==============================

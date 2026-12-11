@@ -1,0 +1,6 @@
+# Keep Linux line endings for files used inside containers, even when cloned on Windows.
+*.sh text eol=lf
+*.py text eol=lf
+*.conf text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf

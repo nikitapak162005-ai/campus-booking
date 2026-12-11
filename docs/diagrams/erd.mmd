@@ -1,0 +1,66 @@
+erDiagram
+    USERS ||--o{ BOOKINGS : makes
+    ROOMS ||--o{ BOOKINGS : "is booked in"
+    BUILDINGS ||--o{ ROOMS : contains
+    ROOMS ||--o{ ROOM_EQUIPMENT : has
+    EQUIPMENT ||--o{ ROOM_EQUIPMENT : "is in"
+    USERS ||--o{ IDEMPOTENCY_KEYS : sends
+    USERS ||--o{ AUDIT_LOG : "acts in"
+
+    USERS {
+        uuid id PK
+        varchar email UK "lower-case"
+        varchar password_hash "bcrypt"
+        varchar full_name
+        varchar role "student | admin"
+        timestamptz created_at
+    }
+    BUILDINGS {
+        int id PK
+        varchar name UK
+        varchar address
+    }
+    ROOMS {
+        int id PK
+        int building_id FK
+        varchar name "UK with building_id"
+        int capacity "1..1000"
+        bool is_active
+    }
+    EQUIPMENT {
+        int id PK
+        varchar name UK
+    }
+    ROOM_EQUIPMENT {
+        int room_id PK, FK
+        int equipment_id PK, FK
+    }
+    BOOKINGS {
+        uuid id PK
+        int room_id FK
+        uuid user_id FK
+        varchar title
+        int attendees ">= 1"
+        timestamptz starts_at
+        timestamptz ends_at "> starts_at"
+        varchar status "ACTIVE | CANCELLED"
+        timestamptz created_at
+        timestamptz cancelled_at
+    }
+    IDEMPOTENCY_KEYS {
+        bigint id PK
+        uuid user_id FK
+        varchar key "UK with user_id"
+        char request_hash "sha256 of body"
+        int status_code
+        jsonb response_body
+        timestamptz created_at
+    }
+    AUDIT_LOG {
+        bigint id PK
+        uuid actor_id FK
+        varchar action
+        varchar entity_id
+        jsonb details
+        timestamptz created_at
+    }

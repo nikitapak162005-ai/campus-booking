@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> ACTIVE: POST /bookings<br/>(rules ok, slot free)
+    ACTIVE --> CANCELLED: owner, >= 1 h before start
+    ACTIVE --> CANCELLED: admin, any time before start
+    ACTIVE --> CANCELLED: room taken out of service
+    CANCELLED --> CANCELLED: cancel again (no-op, idempotent)
+    ACTIVE --> [*]: time passes (stays in history)

@@ -1,0 +1,128 @@
+[
+  {
+    "label": "3 API replicas behind nginx",
+    "users": 60,
+    "duration_s": 21.0,
+    "cpu_pct": {
+      "api-2": 106.06,
+      "api-3": 119.28,
+      "api-1": 129.42,
+      "nginx": 11.25,
+      "postgres": 64.11,
+      "redis": 2.72
+    },
+    "endpoints": {
+      "search": {
+        "requests": 6629,
+        "rps": 316.2,
+        "p50_ms": 60.1,
+        "p95_ms": 297.8,
+        "p99_ms": 332.6,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "200": 6629
+        }
+      },
+      "schedule": {
+        "requests": 1907,
+        "rps": 91.0,
+        "p50_ms": 84.3,
+        "p95_ms": 363.3,
+        "p99_ms": 407.6,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "200": 1907
+        }
+      },
+      "book": {
+        "requests": 946,
+        "rps": 45.1,
+        "p50_ms": 130.9,
+        "p95_ms": 488.2,
+        "p99_ms": 563.9,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "409": 146,
+          "201": 178,
+          "400": 622
+        }
+      },
+      "all": {
+        "requests": 9482,
+        "rps": 452.2,
+        "p50_ms": 72.6,
+        "p95_ms": 340.2,
+        "p99_ms": 454.3,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "200": 8536,
+          "409": 146,
+          "201": 178,
+          "400": 622
+        }
+      }
+    }
+  },
+  {
+    "label": "1 API replica (api-2 and api-3 stopped)",
+    "users": 60,
+    "duration_s": 21.0,
+    "cpu_pct": {
+      "api-1": 128.5,
+      "nginx": 3.54,
+      "postgres": 47.71,
+      "redis": 1.02
+    },
+    "endpoints": {
+      "search": {
+        "requests": 2887,
+        "rps": 137.4,
+        "p50_ms": 262.2,
+        "p95_ms": 313.7,
+        "p99_ms": 348.3,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "200": 2887
+        }
+      },
+      "schedule": {
+        "requests": 853,
+        "rps": 40.6,
+        "p50_ms": 312.5,
+        "p95_ms": 368.6,
+        "p99_ms": 398.0,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "200": 853
+        }
+      },
+      "book": {
+        "requests": 425,
+        "rps": 20.2,
+        "p50_ms": 388.4,
+        "p95_ms": 473.8,
+        "p99_ms": 537.8,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "201": 149,
+          "409": 183,
+          "400": 93
+        }
+      },
+      "all": {
+        "requests": 4165,
+        "rps": 198.3,
+        "p50_ms": 275.5,
+        "p95_ms": 395.4,
+        "p99_ms": 461.4,
+        "server_error_rate_pct": 0.0,
+        "status_codes": {
+          "200": 3740,
+          "201": 149,
+          "409": 183,
+          "400": 93
+        }
+      }
+    }
+  }
+]

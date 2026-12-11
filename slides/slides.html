@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus Room Booking - Final Project Defence</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1d2733; background: #dde3ea; }
+  .slide { width: 1280px; height: 720px; padding: 52px 64px 40px; background: #fff; position: relative;
+           page-break-after: always; overflow: hidden; margin: 0 auto 24px; }
+  @media print { .slide { margin: 0; } body { background: #fff; } }
+  h1 { font-size: 40px; margin: 0 0 6px; color: #12324f; letter-spacing: -0.5px; }
+  h2 { font-size: 30px; margin: 0 0 22px; color: #12324f; }
+  h2 .num { color: #3d7cc9; font-weight: 600; margin-right: 10px; }
+  p, li { font-size: 19px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+  .muted { color: #5b6876; }
+  .small { font-size: 15px; }
+  .footer { position: absolute; bottom: 18px; left: 64px; right: 64px; display: flex; justify-content: space-between;
+            font-size: 13px; color: #8a96a3; border-top: 1px solid #e6eaef; padding-top: 8px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .cols-3-2 { display: grid; grid-template-columns: 3fr 2fr; gap: 32px; align-items: start; }
+  .img { width: 100%; border: 1px solid #e2e7ed; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th { background: #12324f; color: #fff; text-align: left; padding: 7px 10px; font-weight: 600; }
+  td { border-bottom: 1px solid #e3e8ee; padding: 7px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f8fb; }
+  code { font-family: Consolas, monospace; background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  .pill { display: inline-block; background: #e8f1fb; color: #12324f; border-radius: 14px; padding: 4px 12px;
+          margin: 0 6px 6px 0; font-size: 15px; }
+  .pass { color: #1b7a3a; font-weight: 700; }
+  .callout { background: #f3f8ee; border-left: 5px solid #3b8a3e; padding: 12px 16px; border-radius: 4px; font-size: 17px; }
+  .warn { background: #fdf6e7; border-left: 5px solid #c98a12; padding: 12px 16px; border-radius: 4px; font-size: 17px; }
+  .big { font-size: 46px; font-weight: 700; color: #12324f; line-height: 1; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 26px; }
+  .kpi { background: #f4f7fb; border-radius: 8px; padding: 16px 18px; }
+  .kpi .label { font-size: 15px; color: #5b6876; margin-top: 6px; }
+  .bars { display: grid; gap: 12px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 90px; align-items: center; gap: 12px; font-size: 16px; }
+  .bar { height: 26px; border-radius: 4px; }
+  .b3 { background: #3d7cc9; } .b1 { background: #a9bfd8; }
+  .title-band { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: #3d7cc9; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide">
+  <div class="title-band"></div>
+  <p class="muted" style="margin:40px 0 8px">CSS4004 Distributed Systems - Final Project (Option Zero)</p>
+  <h1 style="font-size:54px">Campus Room Booking</h1>
+  <p style="font-size:24px; margin-top:4px">A distributed backend that never books a room twice</p>
+  <div style="margin:34px 0 26px">
+    <span class="pill">FastAPI x 3 replicas</span><span class="pill">nginx load balancer</span>
+    <span class="pill">PostgreSQL 16</span><span class="pill">Redis 7</span><span class="pill">Alembic</span>
+    <span class="pill">Docker Compose</span><span class="pill">pytest - 82 tests, 97 % coverage</span>
+  </div>
+  <table style="width:auto; font-size:18px">
+    <tr><td><b>Author</b></td><td>Nikita Pak (one-person team)</td></tr>
+    <tr><td><b>Repository</b></td><td><code>https://github.com/&lt;your-account&gt;/campus-booking</code></td></tr>
+    <tr><td><b>Run</b></td><td><code>git clone ... &amp;&amp; docker compose up -d --build</code> &rarr; <code>localhost:8080/docs</code></td></tr>
+  </table>
+  <div class="footer"><span>Campus Room Booking</span><span>1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2><span class="num">01</span>Problem, requirements, capacity</h2>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0"><b>Problem:</b> rooms are booked in chats and spreadsheets &rarr; double bookings, no history.
+        At semester start hundreds of students book within minutes.</p>
+      <p style="margin-bottom:6px"><b>12 functional requirements</b> (all under <code>/api/v1</code>):</p>
+      <ul class="small" style="font-size:16px">
+        <li>register, login (JWT, brute-force limit)</li>
+        <li>search rooms: building, capacity, equipment, free window</li>
+        <li>room schedule for a day</li>
+        <li><b>book a room</b> - no overlaps, 08:00-22:00, max 3 h, 15-min grid, capacity, max 3 upcoming, idempotent</li>
+        <li>my bookings; cancel (owner &ge; 1 h before, admin any time)</li>
+        <li>admin: add/update rooms, take out of service, all bookings, audit log, stats</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Non-functional requirement</th><th>Target</th><th>Measured</th></tr>
+        <tr><td>p95 latency, 60 users</td><td>&lt; 500 ms</td><td class="pass">340 ms</td></tr>
+        <tr><td>Peak throughput</td><td>&ge; 170 req/s</td><td class="pass">452 req/s</td></tr>
+        <tr><td>Double bookings</td><td>0</td><td class="pass">0</td></tr>
+        <tr><td>Replica crash: lost / duplicate</td><td>0 / 0</td><td class="pass">0 / 0</td></tr>
+        <tr><td>Ready after DB restart</td><td>&lt; 10 s</td><td class="pass">0.2 s</td></tr>
+        <tr><td>Test coverage</td><td>&ge; 80 %</td><td class="pass">97 %</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:14px"><b>Capacity:</b> 10 500 users, 300 rooms, ~1 800 bookings/day.
+        Peak: 3 000 students/hour x 20 requests x 10 burst &asymp; <b>170 req/s</b>, 90 % reads.
+        Storage &asymp; 0.75 GB/year.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2><span class="num">02</span>High-level design (HLD)</h2>
+  <div class="cols-3-2">
+    <img class="img" src="../docs/diagrams/hld.png" alt="HLD">
+    <ul style="font-size:17px">
+      <li><b>nginx</b>: one entry point, round robin over 3 replicas, skips a dead replica (<code>proxy_next_upstream</code>)</li>
+      <li><b>API replicas are stateless</b> - any replica can serve any request</li>
+      <li><b>PostgreSQL</b>: single source of truth; locks + constraints guarantee correctness</li>
+      <li><b>Redis</b>: room catalogue cache (30 s) and failed-login counters; nothing that cannot be rebuilt</li>
+      <li><b>migrate</b> runs <code>alembic upgrade head</code> + seed before any API starts</li>
+      <li>Only port 8080 is published; DB and cache are private</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2><span class="num">03</span>Data model (ERD) - 8 tables, 3NF</h2>
+  <div class="cols-3-2">
+    <img class="img" src="../docs/diagrams/erd.png" alt="ERD" style="max-height:560px; object-fit:contain">
+    <div>
+      <ul style="font-size:17px">
+        <li>3NF: bookings store <code>room_id</code>, not room/building names; equipment is a many-to-many table, not a text list</li>
+        <li><b>No-overlap constraint in the database:</b><br>
+          <code style="font-size:13px">EXCLUDE USING gist (room_id WITH =, tstzrange(starts_at, ends_at) WITH &amp;&amp;) WHERE status='ACTIVE'</code></li>
+        <li>CHECKs: <code>ends_at &gt; starts_at</code>, capacity 1-1000, status values, cancelled_at only when cancelled</li>
+        <li>UNIQUE: <code>(user_id, key)</code> idempotency, <code>(building_id, name)</code>, e-mail</li>
+        <li>Indexes for real queries: <code>(room_id, starts_at)</code> schedule, <code>(user_id, starts_at)</code> my bookings</li>
+        <li>Alembic migration + idempotent seed run automatically on <code>docker compose up</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2><span class="num">04</span>Low-level design (LLD): one booking request</h2>
+  <div class="cols-3-2">
+    <img class="img" src="../docs/diagrams/sequence-booking.png" alt="Sequence" style="max-height:540px; object-fit:contain">
+    <div>
+      <p style="margin-top:0; font-size:18px"><b>Layers:</b> routers (HTTP, JWT, validation) &rarr; services (rules, transactions)
+        &rarr; models (SQLAlchemy). Pure rules in <code>rules.py</code> are unit-tested without a DB.</p>
+      <p style="font-size:18px"><b>One transaction does everything:</b></p>
+      <ol style="font-size:17px; padding-left:22px">
+        <li>store the Idempotency-Key row first</li>
+        <li>check time rules</li>
+        <li>lock student row, then room row</li>
+        <li>check limit and overlap</li>
+        <li>insert booking (DB constraint checks again)</li>
+        <li>save response in key row, COMMIT</li>
+      </ol>
+    </div>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2><span class="num">05</span>Concurrency control and idempotency</h2>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0"><b>Race:</b> two students press "Book" for the same room and time at once.</p>
+      <ul>
+        <li><b>Row locks</b> <code>SELECT ... FOR NO KEY UPDATE</code> on student, then room - fixed order &rArr; no deadlock cycles. The 2nd request waits, then sees the 1st booking &rarr; <code>409 slot_taken</code></li>
+        <li><b>EXCLUDE constraint</b> - second line of defence inside PostgreSQL</li>
+        <li><b>Idempotency-Key</b> - a retried request returns the stored result (<code>Idempotent-Replayed: true</code>); same key + other body &rarr; <code>422</code></li>
+      </ul>
+      <div class="warn" style="margin-top:16px"><b>Bug found by our test:</b> with <code>FOR UPDATE</code> two parallel bookings of one student
+        <b>deadlocked</b> - FK inserts take <code>FOR KEY SHARE</code>, which conflicts with <code>FOR UPDATE</code>.
+        Fix: <code>FOR NO KEY UPDATE</code>.</div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Concurrency test (real PostgreSQL)</th><th>Result</th></tr>
+        <tr><td>20 threads book the same slot</td><td class="pass">1 created, 19 x 409</td></tr>
+        <tr><td>10 threads retry with the same key</td><td class="pass">1 booking, all got the same id</td></tr>
+        <tr><td>6 parallel bookings by one student (limit 3)</td><td class="pass">exactly 3 created</td></tr>
+        <tr><td>Overlapping INSERT straight in SQL</td><td class="pass">rejected by EXCLUDE</td></tr>
+        <tr><td>30 clients, one slot, through nginx + 3 replicas</td><td class="pass">1 x 201, 29 x 409</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:12px">Isolation level: PostgreSQL default READ COMMITTED + explicit row locks
+        (cheaper than SERIALIZABLE, no retry loop needed).</p>
+    </div>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2><span class="num">06</span>CAP / PACELC trade-off</h2>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0; font-size:22px"><b>Bookings: PC / EC</b> &nbsp; <b>Room catalogue reads: EL</b></p>
+      <ul>
+        <li>One PostgreSQL primary = one truth. <b>If it is unreachable, bookings are refused with 503</b> - never accepted on a guess.</li>
+        <li>Why: a double booking is the failure this system exists to prevent. An AP design would let two students book room 101 at 10:00 on two sides of a partition.</li>
+        <li>Else (normal case): locks cost latency (p50 ~70 ms) but keep bookings consistent.</li>
+        <li>Room list cached 30 s in Redis: may be slightly stale, invalidated on admin change. Availability is <b>never</b> cached.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Event</th><th>Behaviour</th></tr>
+        <tr><td>API replica crashes</td><td>nginx routes to others; client retries POST with same key</td></tr>
+        <tr><td>Retry after timeout</td><td>idempotency key &rarr; same result</td></tr>
+        <tr><td>Redis down</td><td>cache bypassed, still works</td></tr>
+        <tr><td>PostgreSQL down</td><td>503 (CP), auto-reconnect after restart</td></tr>
+        <tr><td>Latency spike to DB</td><td>connect 3 s / statement 5 s timeout &rarr; 503, no hang</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:12px">Known limit: the primary is a SPOF for writes. Next step: synchronous standby + automatic failover (Patroni) - stays CP.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2><span class="num">07</span>Testing and fault injection</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="big">82</div><div class="label">automated tests, all passing</div></div>
+    <div class="kpi"><div class="big">97 %</div><div class="label">line coverage of <code>app/</code></div></div>
+    <div class="kpi"><div class="big">6 / 6</div><div class="label">fault-injection experiments passed</div></div>
+    <div class="kpi"><div class="big">0</div><div class="label">overlaps / duplicate keys in the DB after all runs</div></div>
+  </div>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0"><b>Test levels</b> (<code>docker compose run --rm tests</code>)</p>
+      <ul style="font-size:17px">
+        <li><b>Unit</b>: booking rules, JWT, passwords, validation - no DB</li>
+        <li><b>Integration</b>: every endpoint via HTTP against a fresh <code>booking_test</code> DB built by Alembic; tables truncated + reseeded per test</li>
+        <li><b>Concurrency</b>: parallel threads, own DB sessions, real locks</li>
+        <li><b>Failure</b>: DB down &rarr; 503, Redis down &rarr; still works</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Live experiment (scripts/chaos.py)</th><th>Result</th></tr>
+        <tr><td><code>docker kill api-2</code> during 30 bookings</td><td class="pass">30/30, each exactly once (3 retries after 502)</td></tr>
+        <tr><td>30 clients race for one slot</td><td class="pass">1 x 201, 29 x 409</td></tr>
+        <tr><td><code>docker stop redis</code></td><td class="pass">search, login, booking OK</td></tr>
+        <tr><td><code>docker stop postgres</code></td><td class="pass">503; ready 0.2 s after start</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2><span class="num">08</span>Benchmark, bottlenecks, lessons</h2>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0"><b>60 concurrent users, 20 s</b> (70 % search, 20 % schedule, 10 % booking) through nginx</p>
+      <div class="bars">
+        <div class="bar-row"><span>3 replicas, req/s</span><div class="bar b3" style="width:100%"></div><b>452</b></div>
+        <div class="bar-row"><span>1 replica, req/s</span><div class="bar b1" style="width:44%"></div><b>198</b></div>
+        <div class="bar-row"><span>3 replicas, p50</span><div class="bar b3" style="width:26%"></div><b>73 ms</b></div>
+        <div class="bar-row"><span>1 replica, p50</span><div class="bar b1" style="width:100%"></div><b>276 ms</b></div>
+      </div>
+      <p style="font-size:17px"><b>2.28x</b> throughput from horizontal scaling, 0 server errors, p95 340 ms.</p>
+    </div>
+    <div>
+      <p style="margin-top:0"><b>Bottlenecks found</b></p>
+      <ul style="font-size:17px">
+        <li>1st run: only 1.13x - the <b>load generator</b> (one Python process) was the limit, APIs at 16-38 % CPU &rarr; 6 client processes</li>
+        <li>Now: each API process ~110-130 % CPU (Python) &rarr; scale out; PostgreSQL 64 % &rarr; next limit</li>
+        <li>nginx sent all light traffic to api-1: workers had separate round-robin state &rarr; <code>zone</code> fixed it</li>
+      </ul>
+      <div class="callout" style="margin-top:14px"><b>AI use:</b> Claude Code generated code, tests and docs; all results come from real runs
+        (<code>docs/AI_USE.md</code>).</div>
+    </div>
+  </div>
+  <div class="footer"><span>Campus Room Booking</span><span>9</span></div>
+</section>
+
+</body>
+</html>

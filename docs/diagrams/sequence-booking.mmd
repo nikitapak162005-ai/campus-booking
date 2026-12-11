@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant N as nginx
+    participant A as api-N (FastAPI)
+    participant DB as PostgreSQL
+    C->>N: POST /api/v1/bookings<br/>Idempotency-Key: k1, JWT
+    N->>A: forward (round robin)
+    A->>A: validate JWT + body (Pydantic)
+    A->>DB: BEGIN
+    A->>DB: SELECT idempotency_keys WHERE user, key = k1
+    alt key already completed
+        DB-->>A: saved 201 + body
+        A-->>C: 201 (Idempotent-Replayed: true)
+    else new key
+        A->>DB: INSERT idempotency_keys (user, k1, hash)
+        Note over A,DB: a parallel request with k1 waits here on the unique index
+        A->>A: rules: opening hours, max 3 h, 15-min grid, not in past
+        A->>DB: SELECT users ... FOR NO KEY UPDATE
+        A->>DB: SELECT rooms ... FOR NO KEY UPDATE
+        Note over A,DB: a parallel booking of the same room waits here
+        A->>DB: count my upcoming bookings (max 3)
+        A->>DB: SELECT overlapping ACTIVE booking
+        alt slot taken
+            A->>DB: ROLLBACK (key row removed too)
+            A-->>C: 409 slot_taken
+        else free
+            A->>DB: INSERT bookings (EXCLUDE constraint checks overlap again)
+            A->>DB: INSERT audit_log, UPDATE key row with response
+            A->>DB: COMMIT
+            A-->>C: 201 Created (Idempotent-Replayed: false)
+        end
+    end

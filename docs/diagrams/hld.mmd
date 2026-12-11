@@ -1,0 +1,17 @@
+flowchart LR
+    C["Clients<br/>students, admins<br/>REST + JWT"] -->|"HTTP :8080"| N["nginx<br/>load balancer<br/>round robin + failover"]
+    subgraph API["API replicas (stateless, same image)"]
+        A1["api-1<br/>FastAPI"]
+        A2["api-2<br/>FastAPI"]
+        A3["api-3<br/>FastAPI"]
+    end
+    N --> A1
+    N --> A2
+    N --> A3
+    API -->|"bookings, users: transactions,<br/>row locks, EXCLUDE constraint"| P[("PostgreSQL 16<br/>single source of truth<br/>volume pgdata")]
+    API -.->|"room catalogue cache (30 s),<br/>failed-login counters"| R[("Redis 7<br/>cache only, no persistence")]
+    M["migrate (one-shot)<br/>alembic upgrade head + seed"] -->|"runs before the API starts"| P
+    classDef store fill:#eef4fb,stroke:#1f4e79;
+    classDef svc fill:#f4faf2,stroke:#3b7a2a;
+    class P,R store;
+    class A1,A2,A3,N,M svc;

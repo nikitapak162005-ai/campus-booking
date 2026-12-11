@@ -1,0 +1,60 @@
+classDiagram
+    direction LR
+    class routers {
+        auth.py: register, login, me
+        rooms.py: search, schedule, create, update
+        bookings.py: create, list, get, cancel
+        admin.py: audit-log, stats
+    }
+    class idempotency {
+        run_once(db, user, key, payload, work)
+        fingerprint(payload) sha256
+        check_key(key)
+    }
+    class rules {
+        validate_booking_time()
+        validate_attendees()
+        validate_cancel()
+        overlaps()
+    }
+    class services_bookings {
+        create(db, user, data)
+        cancel(db, user, id)
+        list_for(db, user, filters)
+    }
+    class services_rooms {
+        search_rooms() cache-aside
+        schedule()
+        create_room() / update_room()
+    }
+    class services_auth {
+        register()
+        login() + failed-login limit
+    }
+    class security {
+        hash_password() bcrypt
+        create_access_token() JWT
+        get_current_user()
+        require_admin()
+    }
+    class cache {
+        get_json() / set_json()
+        invalidate_rooms()
+        too_many_failures()
+    }
+    class models {
+        User, Building, Room
+        Equipment, RoomEquipment
+        Booking, IdempotencyKey, AuditLog
+    }
+    routers --> security : Depends
+    routers --> idempotency : POST /bookings
+    idempotency --> services_bookings : work()
+    routers --> services_rooms
+    routers --> services_auth
+    services_bookings --> rules
+    services_bookings --> models
+    services_rooms --> cache
+    services_rooms --> models
+    services_auth --> cache
+    services_auth --> security
