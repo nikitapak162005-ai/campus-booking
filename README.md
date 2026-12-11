@@ -5,6 +5,7 @@ and the system guarantees that a room is **never booked twice** for overlapping 
 requests hit different API replicas, clients retry, or a replica crashes.
 
 CSS4004 Distributed Systems - final project. Author: Nikita Pak.
+Repository: https://github.com/nikitapak162005-ai/campus-booking
 
 ```
 client ──> nginx :8080 ──> api-1 ┐
